@@ -69,14 +69,16 @@ Because Prospero OS inherits core POSIX and BSD subsystems from FreeBSD, vulnera
 
 ---
 
-## 4. Firmware Chronology: `14.00` $\rightarrow$ `14.10` $\rightarrow$ `14.20` $\rightarrow$ `14.22`
+## 4. Firmware Chronology: `14.00` $\rightarrow$ `14.10` $\rightarrow$ `14.20` $\rightarrow$ `14.22` $\rightarrow$ `14.42`
 
 * **September 16, 2026:** Sony deploys **Firmware 14.00** across the PlayStation ecosystem.
 * **October 1, 2026:** In response to accelerated scene progress surrounding *Relapse* and *Byepervisor Reborn*, Sony issues emergency maintenance update **Firmware 14.10 for PlayStation 5** (enforced mandatory for PSN on October 15, 2026).
 * **October 21, 2026:** Sony deploys **Firmware 14.20**, explicitly patching the **`aio_multi_delete` ("Prolapse" / syscall 662)** TOCTOU race while preserving the WebKit `605.1.15 / 616`-era engine branch point.
-* **November 2, 2026:** Sony releases **Firmware `26.07-14.22.00` (FW 14.22)** (~1.27 GB security fixes tightening post-14.20 userland entry vectors ahead of late-2026 titles). Retail verification confirms `CanvasRenderingContext2D` alias R/W and `bmalloc` size-class behavior remain governed by the `605.1.15 / 616` branch point, while WebProcess `.text` RVA resolution (`text_size >= 42.87 MB`) and generic `CE-108262-9` zero-frame crash dumps remain the hard blockers. No public full kernel exploit exists above `13.60`.
+* **November 2, 2026:** Sony releases **Firmware `26.07-14.22.00` (FW 14.22)** (~1.27 GB security fixes tightening post-14.20 userland entry vectors ahead of late-2026 titles).
+* **November 27 – December 26, 2026 (`14.23` $\rightarrow$ `14.40` $\rightarrow$ `14.42`):** Upstream `ps5-payload-dev/sdk` commits (`6dfb63e`, `d981b98`, `dfcd88c`) confirm unified `crt/kernel.c` offset parity across all seven `14.00–14.42` revisions (`0x14000000..0x14420000`) alongside `kernel_proc_copyin`/`copyout` bounds fixes (`1af8c2c`, `d7782fc`) and `crt` library teardown fixes (`c733146`). `BreadJS/elnino` documents userland boot/font range coverage up to `14.42`, while community `ElKerninoStuff` / `kstuff-ng` (`Fenix46/kstuff-ng-14.xx`, `EchoStretch/kstuff-ng`, `ReSo72/kstuff-1440`, `PoxiiTV/kstuff-14.23-fixed`) address `crt1.o` early `SIGILL` initialization failures and alias-L2 timing variance.
 
 👉 **See full analyses:**  
+* [**FW 14.00 $\rightarrow$ 14.42 SDK Parity & Security Dossier (`FIRMWARE_COMPATIBILITY_1442.md`)**](FIRMWARE_COMPATIBILITY_1442.md)  
 * [**FW 14.22 (`26.07-14.22.00`) Security Dossier & WebKit Geometry (`FIRMWARE_COMPATIBILITY_1422.md`)**](FIRMWARE_COMPATIBILITY_1422.md)  
 * [**Firmware Compatibility Matrix & FW 14.10 Deep Dive (`FIRMWARE_COMPATIBILITY_1410.md`)**](FIRMWARE_COMPATIBILITY_1410.md)
 
@@ -96,13 +98,15 @@ Because Prospero OS inherits core POSIX and BSD subsystems from FreeBSD, vulnera
 
 ## 6. Repository Roadmap
 
+* [`FIRMWARE_COMPATIBILITY_1442.md`](FIRMWARE_COMPATIBILITY_1442.md) — **FW 14.00 $\rightarrow$ 14.42** SDK offset parity dossier (`ps5-payload-dev/sdk` `dfcd88c`, `d981b98`, `1af8c2c`/`d7782fc`, `BreadJS/elnino`, `kstuff-ng` / `ElKerninoStuff`).
 * [`FIRMWARE_COMPATIBILITY_1422.md`](FIRMWARE_COMPATIBILITY_1422.md) — **FW 14.22 (`26.07-14.22.00`)** dossier: patch delta vs `14.10–14.20`, WebKit `bmalloc` `4608` class law, `FontFace` Itanium ABI, and WebProcess `.text` RVA blocker.
 * [`WEBKIT_AUDITING_1422.md`](WEBKIT_AUDITING_1422.md) — Non-JIT `WebCore` source-verified audit (`CSSSegmentedFontFace::fontRanges`, `InternalReadableStream::tee`, `XMLDocumentParser::startElementNs`) against Nov 2026 upstream patches.
 * [`FIRMWARE_COMPATIBILITY_1410.md`](FIRMWARE_COMPATIBILITY_1410.md) — `14.00` vs `14.10` compatibility matrix and Ring 0 $\rightarrow$ Ring -1 baseline.
 * [`PROSPERO_ARCHITECTURE.md`](PROSPERO_ARCHITECTURE.md) — Detailed analysis of AMD Zen 2 SVM and hypervisor page table protections.
 * [`KERNEL_VECTORS_PS5.md`](KERNEL_VECTORS_PS5.md) — Source audit of FreeBSD 11/12+ subsystems in Prospero OS.
 * [`exploit_ps5.html`](exploit_ps5.html) — Interactive WebKit (`14.00–14.22`) feature probe, `bmalloc` `4608` ladder verifier, and memory safety harness.
-* [`tests/`](tests/) — Memory safety & WebKit ABI verification benches (`test_prospero_bridge`, `test_webkit_1422_geometry`).
+* [`tools/prospero_fw_auditor.py`](tools/prospero_fw_auditor.py) — Zero-dependency `13.60 -> 14.42` SDK offset parity & copy bounds verifier.
+* [`tests/`](tests/) — Memory safety, WebKit ABI, and `14.00–14.42` SDK parity verification suites (`test_prospero_bridge`, `test_webkit_1422_geometry`, `test_webcore_1422_invariants`, `test_prospero_fw_auditor.py`).
 
 ---
 
